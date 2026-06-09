@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Magical Spell Generator</title>
+    <style>
+      #spellArea {
+        margin-top: 20px;
+        padding: 20px;
+        min-height: 50px;
+        border: 2px solid #333;
+        font-size: 1.2rem;
+        transition: background-color 0.3s ease;
+      }
+
+      #ingredientArea {
+        margin-top: 15px;
+        font-weight: bold;
+      }
+
+      button {
+        margin-right: 10px;
+        margin-top: 10px;
+        padding: 10px 16px;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Welcome to the Magical Spell Generator!</h1>
+
+    <h2>Magical Ingredients:</h2>
+    <ul id="ingredientsList">
+      <li data-id="dragonScale">Dragon Scale</li>
+      <li data-id="phoenixFeather">Phoenix Feather</li>
+      <li data-id="unicornHorn">Unicorn Horn</li>
+    </ul>
+
+    <button id="generateButton">Generate Spell</button>
+    <button id="resetButton">Reset</button>
+
+    <div id="ingredientArea">Ingredient selected: None</div>
+    <div id="spellArea">Your spell will appear here.</div>
+
+    <script>
+      const ingredientSpells = {
+        dragonScale: [
+          "Aspect of the Wyrm/Dragon's Hide",
+          "Aganazzar's Scorcher",
+          "Scalespur (For Dragon Riders)",
+          "Draconic Wicca / Energy Invocation",
+          "Dragon Scales (Arcane Abjuration)",
+        ],
+        phoenixFeather: [
+          "Phoenix's Feathers",
+          "Raise Dead / Revivify",
+          "Mantle of Flame",
+          "Warmth / Lesser Restoration",
+          "Wand Core Infusion",
+        ],
+        unicornHorn: [
+          "Mass Cure Wounds / Greater Restoration",
+          "Antidote to Common (and Deadly) Poisons",
+          "Purify Food and Drink (Large Scale)",
+          "Banishment / Dispel Evil and Good",
+          "Teleportation / Dimension Door",
+        ],
+      };
+
+      const button = document.getElementById("generateButton");
+      const resetButton = document.getElementById("resetButton");
+      const spellArea = document.getElementById("spellArea");
+      const ingredientArea = document.getElementById("ingredientArea");
+      const listIngredients = document.querySelectorAll("#ingredientsList li");
+
+      let countdownInterval = null;
+
+      function getRandomColor() {
+        const letters = "0123456789ABCDEF";
+        let color = "#";
+        for (let i = 0; i < 6; i++) {
+          color += letters[Math.floor(Math.random() * 16)];
+        }
+        return color;
+      }
+
+      function displayRandomIngredient() {
+        const randomIndex = Math.floor(Math.random() * listIngredients.length);
+        const selectedIngredient = listIngredients[randomIndex];
+        const ingredientId = selectedIngredient.getAttribute("data-id");
+
+        ingredientArea.textContent = `Ingredient selected: ${selectedIngredient.textContent}`;
+
+        displayCountdownThenSpell(ingredientId);
+      }
+
+      function displayCountdownThenSpell(ingredientId) {
+        clearInterval(countdownInterval);
+
+        let countdown = 3;
+        spellArea.textContent = countdown;
+
+        countdownInterval = setInterval(() => {
+          countdown--;
+
+          if (countdown > 0) {
+            spellArea.textContent = countdown;
+          } else {
+            clearInterval(countdownInterval);
+
+            const lines = ingredientSpells[ingredientId];
+            if (lines && lines.length > 0) {
+              const randomIndex = Math.floor(Math.random() * lines.length);
+              spellArea.textContent = `Spell: ${lines[randomIndex]}`;
+              spellArea.style.backgroundColor = getRandomColor();
+            } else {
+              spellArea.textContent =
+                "No extra text available for this ingredient.";
+              spellArea.style.backgroundColor = getRandomColor();
+            }
+          }
+        }, 1000);
+      }
+
+      function resetSpellArea() {
+        clearInterval(countdownInterval);
+        ingredientArea.textContent = "Ingredient selected: None";
+        spellArea.textContent = "Your spell will appear here.";
+        spellArea.style.backgroundColor = "";
+      }
+
+      button.addEventListener("click", displayRandomIngredient);
+      resetButton.addEventListener("click", resetSpellArea);
+    </script>
+  </body>
+</html>
